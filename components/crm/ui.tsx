@@ -27,6 +27,7 @@ function chuan(s: string | undefined, cuoi: boolean): string {
 }
 export function KhoangNgay({ tu, den, them }: { tu: string; den: string; them?: React.ReactNode }) {
   const nay = new Date(); const y = nay.getFullYear(), m = nay.getMonth() + 1, q = Math.ceil(m / 3);
+  const yt = Number((tu || "").slice(0, 4)); const yc = yt >= 2000 && yt <= 2098 ? yt : y; // nam cua hang thang = nam cua "Tu ngay"
   const P: [string, string, string][] = [["Tháng này", dauThang(y, m), cuoiThang(y, m)], ["Quý này", dauThang(y, q * 3 - 2), cuoiThang(y, q * 3)],
     ["Năm nay", `${y}-01-01`, `${y}-12-31`], ["Năm trước", `${y - 1}-01-01`, `${y - 1}-12-31`], ["Tất cả", "2000-01-01", "2099-12-31"]];
   return (
@@ -36,6 +37,15 @@ export function KhoangNgay({ tu, den, them }: { tu: string; den: string; them?: 
       {them}
       <button className="rounded bg-sky-600 px-3 py-1.5 text-white">Xem</button>
       <div className="flex w-full flex-wrap gap-1 sm:w-auto">{P.map(([l, a, b]) => <button key={l} name="nhanh" value={`${a}|${b}`} className="rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100">{l}</button>)}</div>
+      <div className="flex w-full flex-wrap items-center gap-1">
+        <span className="mr-1 text-xs text-slate-500">Năm {yc}:</span>
+        <button name="nhanh" value={`${yc - 1}-01-01|${yc - 1}-12-31`} title={`Năm ${yc - 1}`} className="rounded border border-slate-300 px-1.5 py-0.5 text-xs text-slate-500 hover:bg-slate-100">‹</button>
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((t) => { const a = dauThang(yc, t), b = cuoiThang(yc, t), on = tu === a && den === b;
+          return <button key={t} name="nhanh" value={`${a}|${b}`} className={`min-w-[2.5rem] rounded border px-1.5 py-0.5 text-xs ${on ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 text-slate-700 hover:bg-slate-100"}`}>T{t}</button>; })}
+        {[1, 2, 3, 4].map((k) => { const a = dauThang(yc, k * 3 - 2), b = cuoiThang(yc, k * 3), on = tu === a && den === b;
+          return <button key={"q" + k} name="nhanh" value={`${a}|${b}`} className={`rounded border px-1.5 py-0.5 text-xs ${on ? "border-violet-600 bg-violet-600 text-white" : "border-violet-200 text-violet-700 hover:bg-violet-50"}`}>Q{k}</button>; })}
+        <button name="nhanh" value={`${yc + 1}-01-01|${yc + 1}-12-31`} title={`Năm ${yc + 1}`} className="rounded border border-slate-300 px-1.5 py-0.5 text-xs text-slate-500 hover:bg-slate-100">›</button>
+      </div>
     </form>
   );
 }

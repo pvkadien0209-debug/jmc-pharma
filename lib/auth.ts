@@ -7,7 +7,7 @@ import { getCollection } from "@/lib/mongodb";
 const scrypt = promisify(_scrypt) as (p: string, s: Buffer, k: number, o: object) => Promise<Buffer>;
 const N = 16384, R = 8, P = 1, KEYLEN = 64;
 export const COOKIE = "jmc_crm";
-const SESSION_HOURS = 8;
+const SESSION_HOURS = 72; // dang nhap bang mat khau: giu 3 ngay (Dien 07/12/2026); bang ma hash duyet qua mail: 1 ngay (lib/dang-nhap-mail.ts)
 const MAX_FAIL = 5, LOCK_MIN = 15;
 
 // Chuoi bam: scrypt$N$r$p$saltHex$hashHex (giong cach scripts/tao-tai-khoan.mjs)
@@ -26,7 +26,7 @@ export async function verifyPassword(pw: string, stored: string): Promise<boolea
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+export const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export function clientInfo() {
   const h = headers();
@@ -58,13 +58,18 @@ export async function login(username: string, password: string): Promise<"ok" | 
   const u = await (await getCollection("users")).findOne({ username, active: { $ne: false } });
   const ok = !!u && (await verifyPassword(password, String(u.passwordHash || "")));
   if (!ok) { await logAccess("login_fail", username); return "fail"; }
-  const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_HOURS * 3600_000);
-  await (await getCollection("sessions")).insertOne({ tokenHash: sha(token), username, role: u!.role || "admin", createdAt: new Date(), expiresAt });
-  cookies().set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: expiresAt });
+  await taoPhien(username, String(u!.role || "admin"), SESSION_HOURS, "mat_khau");
   await (await getCollection("users")).updateOne({ _id: u!._id }, { $set: { lastLoginAt: new Date() } });
   await logAccess("login_ok", username);
   return "ok";
+}
+
+// tao phien + cookie; cach = mat_khau | ma_hash
+export async function taoPhien(username: string, role: string, gio: number, cach: string) {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + gio * 3600_000);
+  await (await getCollection("sessions")).insertOne({ tokenHash: sha(token), username, role, cach, createdAt: new Date(), expiresAt });
+  cookies().set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", expires: expiresAt });
 }
 
 export async function currentUser(): Promise<CrmUser | null> {

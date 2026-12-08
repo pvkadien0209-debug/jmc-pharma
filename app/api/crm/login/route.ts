@@ -15,7 +15,9 @@ export async function POST(req: Request) {
     if (r === "locked") return Response.json({ ok: false, msg: "Tam khoa 15 phut do sai nhieu lan" }, { status: 429 });
     await new Promise((x) => setTimeout(x, 800));
     return Response.json({ ok: false, msg: "Sai ten dang nhap hoac mat khau" }, { status: 401 });
-  } catch {
-    return Response.json({ ok: false, msg: "Loi may chu" }, { status: 500 });
+  } catch (e) {
+    // ghi ly do vao log may chu (Vercel > Logs), khong lo ra trinh duyet
+    console.error("[crm login] loi:", (e as Error).message);
+    return Response.json({ ok: false, msg: "Loi may chu: chua ket noi duoc co so du lieu" }, { status: 500 });
   }
 }

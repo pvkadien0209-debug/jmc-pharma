@@ -13,7 +13,7 @@ const thangGiua = (a: string, b: string) => { const out: string[] = []; let [y, 
   while (y < y2 || (y === y2 && m <= m2)) { out.push(`${y}-${String(m).padStart(2, "0")}`); m++; if (m > 12) { m = 1; y++; } } return out; };
 const quy = (thang: string) => `${thang.slice(0, 4)}-Q${Math.ceil(Number(thang.slice(5, 7)) / 3)}`;
 // ky to khai: kieuKy Q -> "1/2025" la quy; M -> "01/2025" la thang
-function kyToKhai(t: { kyKKhai?: string; kieuKy?: string }) {
+export function kyToKhai(t: { kyKKhai?: string; kieuKy?: string }) {
   const m = String(t.kyKKhai || "").match(/^(\d{1,2})\/(\d{4})$/); if (!m) return null;
   const laQuy = t.kieuKy ? t.kieuKy.toUpperCase() === "Q" : !m[1].startsWith("0") && Number(m[1]) <= 4;
   return laQuy ? `${m[2]}-Q${Number(m[1])}` : `${m[2]}-${m[1].padStart(2, "0")}`;

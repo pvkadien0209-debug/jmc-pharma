@@ -54,7 +54,7 @@ export default function SortTable({ cols, rows, action, rong = "Không có dữ 
                         </select>
                         <button className="rounded bg-sky-600 px-2 text-xs text-white">Lưu</button>
                       </form>
-                    ) : href ? (c.popup || href.startsWith("/crm/xem/") ? <a href={href} data-popup="1" target="_self" className="text-sky-700 underline decoration-dotted underline-offset-2 hover:decoration-solid">{txt}</a> : <a href={href} className="text-sky-700 hover:underline">{txt}</a>) : txt}
+                    ) : href ? (c.popup || href.startsWith("/crm/xem/") ? <a href={href} data-popup="1" target="_self" className="text-sky-700 underline decoration-dotted underline-offset-2 hover:decoration-solid">{txt}</a> : <a href={href} {...((href.startsWith("http") || href.startsWith("/api/crm/tep")) ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="text-sky-700 hover:underline">{txt}</a>) : txt}
                     {j === 0 && r._phu ? <div className="text-xs font-normal text-slate-500">{String(r._phu)}</div> : null}
                   </td>);
               })}
